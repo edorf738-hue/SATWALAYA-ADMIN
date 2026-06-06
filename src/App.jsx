@@ -6,25 +6,38 @@ import Bookings from "./pages/Bookings";
 import Pets from "./pages/Pets";
 import Reviews from "./pages/Reviews";
 import DailyUpdates from "./pages/DailyUpdates";
+import Login from "./pages/Login";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-slate-100 flex">
-        <Sidebar />
+      <Routes>
+        {/* Halaman login — bebas diakses */}
+        <Route path="/login" element={<Login />} />
 
-        <main className="flex-1">
-          <Header />
-
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/bookings" element={<Bookings />} />
-            <Route path="/pets" element={<Pets />} />
-            <Route path="/daily-updates" element={<DailyUpdates />} />
-            <Route path="/reviews" element={<Reviews />} />
-          </Routes>
-        </main>
-      </div>
+        {/* Semua halaman dashboard — harus login dulu */}
+        <Route
+          path="/*"
+          element={
+            <ProtectedRoute>
+              <div className="min-h-screen bg-slate-100 flex">
+                <Sidebar />
+                <main className="flex-1">
+                  <Header />
+                  <Routes>
+                    <Route path="/" element={<Dashboard />} />
+                    <Route path="/bookings" element={<Bookings />} />
+                    <Route path="/pets" element={<Pets />} />
+                    <Route path="/daily-updates" element={<DailyUpdates />} />
+                    <Route path="/reviews" element={<Reviews />} />
+                  </Routes>
+                </main>
+              </div>
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
     </BrowserRouter>
   );
 }
