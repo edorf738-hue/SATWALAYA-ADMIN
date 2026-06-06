@@ -27,14 +27,16 @@ function Bookings() {
   };
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("Semua");
   const filteredBookings = bookings.filter((booking) => {
     const keyword = searchTerm.toLowerCase();
-
-    return (
+    const matchSearch =
       booking.ownerName?.toLowerCase().includes(keyword) ||
       booking.petNames?.toLowerCase().includes(keyword) ||
-      booking.serviceName?.toLowerCase().includes(keyword)
-    );
+      booking.serviceName?.toLowerCase().includes(keyword);
+    const matchStatus =
+      filterStatus === "Semua" || booking.status === filterStatus;
+    return matchSearch && matchStatus;
   });
 
   return (
@@ -47,13 +49,29 @@ function Bookings() {
           </p>
         </div>
 
-        <input
-          type="text"
-          placeholder="Cari booking..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-72 border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500 bg-white"
-        />
+        <div className="flex gap-2">
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500 bg-white text-slate-600 text-sm"
+          >
+            <option value="Semua">Semua Status</option>
+            <option value="Menunggu Kedatangan">Menunggu Kedatangan</option>
+            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Check-in">Check-in</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Dibatalkan">Dibatalkan</option>
+          </select>
+
+          <input
+            type="text"
+            placeholder="Cari booking..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-64 border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500 bg-white"
+          />
+        </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
