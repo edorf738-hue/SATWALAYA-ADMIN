@@ -1,10 +1,12 @@
 import { NavLink } from "react-router-dom";
+
 import {
   LayoutDashboard,
   CalendarDays,
   PawPrint,
   Camera,
   Star,
+  Scissors,
 } from "lucide-react";
 
 function Sidebar() {
@@ -14,6 +16,7 @@ function Sidebar() {
     { name: "Data Hewan", icon: PawPrint, path: "/pets" },
     { name: "Daily Updates", icon: Camera, path: "/daily-updates" },
     { name: "Ulasan", icon: Star, path: "/reviews" },
+    { name: "Layanan", icon: Scissors, path: "/services" },
   ];
 
   return (
