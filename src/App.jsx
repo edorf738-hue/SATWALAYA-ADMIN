@@ -8,6 +8,7 @@ import Reviews from "./pages/Reviews";
 import DailyUpdates from "./pages/DailyUpdates";
 import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
                     <Route path="/pets" element={<Pets />} />
                     <Route path="/daily-updates" element={<DailyUpdates />} />
                     <Route path="/reviews" element={<Reviews />} />
+                    <Route path="/profile" element={<Profile />} />
                   </Routes>
                 </main>
               </div>
