@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import {
-  collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc,
+  collection,
+  onSnapshot,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, storage } from "../config/firebase";
@@ -28,17 +33,24 @@ function DailyUpdates() {
     const unsubBookings = onSnapshot(collection(db, "bookings"), (snap) => {
       setBookings(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
-    return () => { unsubUpdates(); unsubBookings(); };
+    return () => {
+      unsubUpdates();
+      unsubBookings();
+    };
   }, []);
 
   const activeBookings = bookings.filter(
-    (b) => b.status === "Confirmed" || b.status === "Check-in"
+    (b) => b.status === "Confirmed" || b.status === "Check-in",
   );
 
   const openAdd = () => {
     setEditingUpdate(null);
-    setSelBooking(""); setDate(""); setDayCount("");
-    setNotes(""); setStaffName(""); setPhotos([]);
+    setSelBooking("");
+    setDate("");
+    setDayCount("");
+    setNotes("");
+    setStaffName("");
+    setPhotos([]);
     setShowModal(true);
   };
 
@@ -54,22 +66,29 @@ function DailyUpdates() {
     if (editingUpdate) {
       // Mode edit — upload foto baru dan append ke mediaUrls yang sudah ada
       if (photos.length === 0 && !notes && !staffName) {
-        alert("Tidak ada perubahan"); return;
+        alert("Tidak ada perubahan");
+        return;
       }
       setSaving(true);
       try {
         const newUrls = [];
         for (const photo of photos) {
-          const storageRef = ref(storage, `daily_updates/${editingUpdate.bookingId}_${Date.now()}_${photo.name}`);
+          const storageRef = ref(
+            storage,
+            `daily_updates/${editingUpdate.bookingId}_${Date.now()}_${photo.name}`,
+          );
           await uploadBytes(storageRef, photo);
           const url = await getDownloadURL(storageRef);
           newUrls.push(url);
         }
 
         // Ambil mediaUrls yang sudah ada (atau konversi dari photoUrl lama)
-        const existing = editingUpdate.mediaUrls?.length > 0
-          ? editingUpdate.mediaUrls
-          : editingUpdate.photoUrl ? [editingUpdate.photoUrl] : [];
+        const existing =
+          editingUpdate.mediaUrls?.length > 0
+            ? editingUpdate.mediaUrls
+            : editingUpdate.photoUrl
+              ? [editingUpdate.photoUrl]
+              : [];
 
         await updateDoc(doc(db, "daily_updates", editingUpdate.id), {
           notes: notes || editingUpdate.notes,
@@ -82,17 +101,20 @@ function DailyUpdates() {
         alert("Gagal menyimpan");
       }
       setSaving(false);
-
     } else {
       // Mode tambah baru
       if (!selBooking || !date || !notes || !staffName) {
-        alert("Lengkapi semua field"); return;
+        alert("Lengkapi semua field");
+        return;
       }
       setSaving(true);
       try {
         const mediaUrls = [];
         for (const photo of photos) {
-          const storageRef = ref(storage, `daily_updates/${selBooking}_${Date.now()}_${photo.name}`);
+          const storageRef = ref(
+            storage,
+            `daily_updates/${selBooking}_${Date.now()}_${photo.name}`,
+          );
           await uploadBytes(storageRef, photo);
           const url = await getDownloadURL(storageRef);
           mediaUrls.push(url);
@@ -104,16 +126,33 @@ function DailyUpdates() {
 
         await addDoc(collection(db, "daily_updates"), {
           bookingId: selBooking,
-          petNames, // simpan langsung biar nggak hilang kalau booking dihapus
+          petNames,
           date,
           dayCount,
           notes,
           staffName,
           mediaUrls,
         });
+
+        // Kirim notifikasi ke owner
+        await addDoc(collection(db, "notifications"), {
+          userId: selectedBooking.userId,
+          title: "Update Harian Anabulmu 🐾",
+          message: `Admin mengirim update baru untuk ${petNames} — ${dayCount}`,
+          type: "daily_update",
+          bookingId: selBooking,
+          isRead: false,
+          createdAt: new Date(),
+        });
+
         setShowModal(false);
-        setSelBooking(""); setDate(""); setDayCount("");
-        setNotes(""); setStaffName(""); setPhotos([]);
+        setShowModal(false);
+        setSelBooking("");
+        setDate("");
+        setDayCount("");
+        setNotes("");
+        setStaffName("");
+        setPhotos([]);
       } catch (err) {
         console.error(err);
         alert("Gagal menyimpan update");
@@ -127,7 +166,8 @@ function DailyUpdates() {
     try {
       await deleteDoc(doc(db, "daily_updates", id));
     } catch (err) {
-      console.error(err); alert("Gagal menghapus");
+      console.error(err);
+      alert("Gagal menghapus");
     }
   };
 
@@ -156,10 +196,14 @@ function DailyUpdates() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Daily Updates</h1>
-          <p className="text-slate-500">Update harian untuk hewan yang sedang dititipkan.</p>
+          <p className="text-slate-500">
+            Update harian untuk hewan yang sedang dititipkan.
+          </p>
         </div>
-        <button onClick={openAdd}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition">
+        <button
+          onClick={openAdd}
+          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition"
+        >
           + Tambah Update
         </button>
       </div>
@@ -183,8 +227,13 @@ function DailyUpdates() {
               const thumb = getThumbUrl(upd);
               const totalPhotos = getTotalPhotos(upd);
               return (
-                <tr key={upd.id} className="border-b border-slate-100 hover:bg-slate-50 transition">
-                  <td className="p-4 font-medium text-slate-700">🐾 {getPetName(upd)}</td>
+                <tr
+                  key={upd.id}
+                  className="border-b border-slate-100 hover:bg-slate-50 transition"
+                >
+                  <td className="p-4 font-medium text-slate-700">
+                    🐾 {getPetName(upd)}
+                  </td>
                   <td className="p-4 text-slate-600">{upd.date}</td>
                   <td className="p-4">
                     <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-medium">
@@ -194,9 +243,16 @@ function DailyUpdates() {
                   <td className="p-4">
                     {thumb ? (
                       <div className="relative inline-block">
-                        <img src={thumb} alt="Foto"
+                        <img
+                          src={thumb}
+                          alt="Foto"
                           className="w-16 h-16 rounded-lg object-cover border border-slate-200 cursor-pointer hover:opacity-80 transition"
-                          onClick={() => setPreviewUrl(upd.mediaUrls || (upd.photoUrl ? [upd.photoUrl] : []))}
+                          onClick={() =>
+                            setPreviewUrl(
+                              upd.mediaUrls ||
+                                (upd.photoUrl ? [upd.photoUrl] : []),
+                            )
+                          }
                         />
                         {totalPhotos > 1 && (
                           <span className="absolute -top-1 -right-1 bg-indigo-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
@@ -208,16 +264,22 @@ function DailyUpdates() {
                       <span className="text-slate-400 text-sm">—</span>
                     )}
                   </td>
-                  <td className="p-4 text-slate-600 max-w-xs truncate">{upd.notes}</td>
+                  <td className="p-4 text-slate-600 max-w-xs truncate">
+                    {upd.notes}
+                  </td>
                   <td className="p-4 text-slate-600">{upd.staffName}</td>
                   <td className="p-4">
                     <div className="flex gap-2">
-                      <button onClick={() => openEdit(upd)}
-                        className="px-3 py-1 rounded-lg bg-amber-100 text-amber-700 hover:bg-amber-200 transition text-sm">
+                      <button
+                        onClick={() => openEdit(upd)}
+                        className="px-3 py-1 rounded-lg bg-amber-100 text-amber-700 hover:bg-amber-200 transition text-sm"
+                      >
                         Edit
                       </button>
-                      <button onClick={() => handleDelete(upd.id)}
-                        className="px-3 py-1 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition text-sm">
+                      <button
+                        onClick={() => handleDelete(upd.id)}
+                        className="px-3 py-1 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition text-sm"
+                      >
                         Hapus
                       </button>
                     </div>
@@ -242,16 +304,26 @@ function DailyUpdates() {
               <h2 className="text-xl font-bold text-slate-800">
                 {editingUpdate ? "Edit Update" : "Tambah Daily Update"}
               </h2>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-700">✕</button>
+              <button
+                onClick={() => setShowModal(false)}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                ✕
+              </button>
             </div>
 
             {/* Mode tambah: pilih booking, tanggal, hari */}
             {!editingUpdate && (
               <>
                 <div className="mb-4">
-                  <label className="text-slate-500 text-sm block mb-1">Pilih Booking Aktif</label>
-                  <select value={selBooking} onChange={(e) => setSelBooking(e.target.value)}
-                    className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500 bg-white">
+                  <label className="text-slate-500 text-sm block mb-1">
+                    Pilih Booking Aktif
+                  </label>
+                  <select
+                    value={selBooking}
+                    onChange={(e) => setSelBooking(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500 bg-white"
+                  >
                     <option value="">-- Pilih booking --</option>
                     {activeBookings.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -261,21 +333,34 @@ function DailyUpdates() {
                   </select>
                   {activeBookings.length === 0 && (
                     <p className="text-yellow-600 text-xs mt-1">
-                      Tidak ada booking aktif. Ubah status booking ke "Confirmed" atau "Check-in" dulu.
+                      Tidak ada booking aktif. Ubah status booking ke
+                      "Confirmed" atau "Check-in" dulu.
                     </p>
                   )}
                 </div>
                 <div className="mb-4">
-                  <label className="text-slate-500 text-sm block mb-1">Tanggal</label>
-                  <input type="text" value={date} onChange={(e) => setDate(e.target.value)}
+                  <label className="text-slate-500 text-sm block mb-1">
+                    Tanggal
+                  </label>
+                  <input
+                    type="text"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
                     placeholder="25 Mei 2026"
-                    className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500" />
+                    className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500"
+                  />
                 </div>
                 <div className="mb-4">
-                  <label className="text-slate-500 text-sm block mb-1">Hari ke-</label>
-                  <input type="text" value={dayCount} onChange={(e) => setDayCount(e.target.value)}
+                  <label className="text-slate-500 text-sm block mb-1">
+                    Hari ke-
+                  </label>
+                  <input
+                    type="text"
+                    value={dayCount}
+                    onChange={(e) => setDayCount(e.target.value)}
                     placeholder="Hari ke-1"
-                    className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500" />
+                    className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500"
+                  />
                 </div>
               </>
             )}
@@ -283,15 +368,23 @@ function DailyUpdates() {
             {/* Mode edit: tampil foto yang sudah ada */}
             {editingUpdate && (
               <div className="mb-4">
-                <label className="text-slate-500 text-sm block mb-2">Foto yang sudah ada</label>
+                <label className="text-slate-500 text-sm block mb-2">
+                  Foto yang sudah ada
+                </label>
                 {(() => {
-                  const existingUrls = editingUpdate.mediaUrls?.length > 0
-                    ? editingUpdate.mediaUrls
-                    : editingUpdate.photoUrl ? [editingUpdate.photoUrl] : [];
+                  const existingUrls =
+                    editingUpdate.mediaUrls?.length > 0
+                      ? editingUpdate.mediaUrls
+                      : editingUpdate.photoUrl
+                        ? [editingUpdate.photoUrl]
+                        : [];
                   return existingUrls.length > 0 ? (
                     <div className="flex gap-2 flex-wrap">
                       {existingUrls.map((url, i) => (
-                        <img key={i} src={url} alt={`Foto ${i + 1}`}
+                        <img
+                          key={i}
+                          src={url}
+                          alt={`Foto ${i + 1}`}
                           className="w-16 h-16 rounded-lg object-cover border border-slate-200 cursor-pointer hover:opacity-80"
                           onClick={() => setPreviewUrl(existingUrls)}
                         />
@@ -305,43 +398,70 @@ function DailyUpdates() {
             )}
 
             <div className="mb-4">
-              <label className="text-slate-500 text-sm block mb-1">Catatan</label>
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)}
-                placeholder="Kondisi hewan hari ini..." rows={3}
-                className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500 resize-none" />
+              <label className="text-slate-500 text-sm block mb-1">
+                Catatan
+              </label>
+              <textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Kondisi hewan hari ini..."
+                rows={3}
+                className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500 resize-none"
+              />
             </div>
             <div className="mb-5">
-              <label className="text-slate-500 text-sm block mb-1">Nama Staf</label>
-              <input type="text" value={staffName} onChange={(e) => setStaffName(e.target.value)}
+              <label className="text-slate-500 text-sm block mb-1">
+                Nama Staf
+              </label>
+              <input
+                type="text"
+                value={staffName}
+                onChange={(e) => setStaffName(e.target.value)}
                 placeholder="Kak Rina"
-                className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500" />
+                className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500"
+              />
             </div>
 
             {/* Upload foto (bisa multiple) */}
             <div className="mb-5">
               <label className="text-slate-500 text-sm block mb-1">
-                {editingUpdate ? "Tambah foto baru (opsional)" : "Foto hewan (opsional)"}
+                {editingUpdate
+                  ? "Tambah foto baru (opsional)"
+                  : "Foto hewan (opsional)"}
               </label>
-              <input type="file" accept="image/*" multiple
+              <input
+                type="file"
+                accept="image/*"
+                multiple
                 onChange={(e) => setPhotos(Array.from(e.target.files))}
-                className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none bg-white text-sm text-slate-600" />
+                className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none bg-white text-sm text-slate-600"
+              />
               {photos.length > 0 && (
                 <div className="flex gap-2 flex-wrap mt-2">
                   {photos.map((f, i) => (
-                    <img key={i} src={URL.createObjectURL(f)} alt={`Preview ${i + 1}`}
-                      className="w-16 h-16 rounded-lg object-cover border border-slate-200" />
+                    <img
+                      key={i}
+                      src={URL.createObjectURL(f)}
+                      alt={`Preview ${i + 1}`}
+                      className="w-16 h-16 rounded-lg object-cover border border-slate-200"
+                    />
                   ))}
                 </div>
               )}
             </div>
 
             <div className="flex gap-3">
-              <button onClick={() => setShowModal(false)}
-                className="flex-1 py-3 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium transition">
+              <button
+                onClick={() => setShowModal(false)}
+                className="flex-1 py-3 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium transition"
+              >
                 Batal
               </button>
-              <button onClick={handleSave} disabled={saving}
-                className="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition disabled:opacity-50">
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition disabled:opacity-50"
+              >
                 {saving ? "Menyimpan..." : "Simpan"}
               </button>
             </div>
@@ -351,20 +471,34 @@ function DailyUpdates() {
 
       {/* Modal Preview Foto — support multiple */}
       {previewUrl && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50"
-          onClick={() => setPreviewUrl(null)}>
-          <div className="flex flex-col items-center gap-4 max-w-[90vw]" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50"
+          onClick={() => setPreviewUrl(null)}
+        >
+          <div
+            className="flex flex-col items-center gap-4 max-w-[90vw]"
+            onClick={(e) => e.stopPropagation()}
+          >
             {Array.isArray(previewUrl) ? (
               previewUrl.map((url, i) => (
-                <img key={i} src={url} alt={`Foto ${i + 1}`}
-                  className="max-w-full max-h-[70vh] object-contain rounded-2xl" />
+                <img
+                  key={i}
+                  src={url}
+                  alt={`Foto ${i + 1}`}
+                  className="max-w-full max-h-[70vh] object-contain rounded-2xl"
+                />
               ))
             ) : (
-              <img src={previewUrl} alt="Preview"
-                className="max-w-full max-h-[85vh] object-contain rounded-2xl" />
+              <img
+                src={previewUrl}
+                alt="Preview"
+                className="max-w-full max-h-[85vh] object-contain rounded-2xl"
+              />
             )}
-            <button onClick={() => setPreviewUrl(null)}
-              className="text-white text-sm bg-white/20 px-4 py-2 rounded-xl hover:bg-white/30 transition">
+            <button
+              onClick={() => setPreviewUrl(null)}
+              className="text-white text-sm bg-white/20 px-4 py-2 rounded-xl hover:bg-white/30 transition"
+            >
               Tutup
             </button>
           </div>
