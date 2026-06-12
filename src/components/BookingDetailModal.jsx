@@ -29,9 +29,10 @@ function BookingDetailModal({ booking, onClose }) {
 
   const updateStatus = async (newStatus) => {
     try {
-      await updateDoc(doc(db, "bookings", booking.id), {
-        status: newStatus,
-      });
+      const updateData = { status: newStatus };
+      if (newStatus === "Selesai") updateData.paymentStatus = "paid";
+
+      await updateDoc(doc(db, "bookings", booking.id), updateData);
 
       if (newStatus === "Selesai") {
         await sendNotif(

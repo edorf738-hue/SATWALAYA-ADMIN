@@ -10,6 +10,7 @@ import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Profile from "./pages/Profile";
 import Services from "./pages/Services";
+import Keuangan from "./pages/Keuangan";
 
 function App() {
   return (
@@ -35,6 +36,7 @@ function App() {
                     <Route path="/reviews" element={<Reviews />} />
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/services" element={<Services />} />
+                    <Route path="/keuangan" element={<Keuangan />} />
                   </Routes>
                 </main>
               </div>

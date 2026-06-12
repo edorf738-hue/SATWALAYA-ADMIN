@@ -7,6 +7,7 @@ import {
   Camera,
   Star,
   Scissors,
+  Wallet,
 } from "lucide-react";
 
 function Sidebar() {
@@ -16,6 +17,7 @@ function Sidebar() {
     { name: "Data Hewan", icon: PawPrint, path: "/pets" },
     { name: "Daily Updates", icon: Camera, path: "/daily-updates" },
     { name: "Ulasan", icon: Star, path: "/reviews" },
+    { name: "Keuangan", icon: Wallet, path: "/keuangan" },
     { name: "Layanan", icon: Scissors, path: "/services" },
   ];
 
