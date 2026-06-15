@@ -11,6 +11,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Profile from "./pages/Profile";
 import Services from "./pages/Services";
 import Keuangan from "./pages/Keuangan";
+import Laporan from "./pages/Laporan";
 
 function App() {
   return (
@@ -37,6 +38,7 @@ function App() {
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/services" element={<Services />} />
                     <Route path="/keuangan" element={<Keuangan />} />
+                    <Route path="/laporan" element={<Laporan />} />
                   </Routes>
                 </main>
               </div>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   doc,
   updateDoc,
@@ -8,6 +9,7 @@ import {
 import { db } from "../config/firebase";
 
 function BookingDetailModal({ booking, onClose }) {
+  const [previewUrl, setPreviewUrl] = useState(null);
   if (!booking) return null;
 
   const sendNotif = async (type, title, message) => {
@@ -255,7 +257,8 @@ function BookingDetailModal({ booking, onClose }) {
                 <img
                   src={booking.paymentProof}
                   alt="Bukti"
-                  className="w-full max-h-60 object-contain rounded-xl border border-slate-200 bg-slate-50"
+                  className="w-full max-h-60 object-contain rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:opacity-80 transition"
+                  onClick={() => setPreviewUrl(booking.paymentProof)}
                 />
                 <a
                   href={booking.paymentProof}
@@ -294,6 +297,30 @@ function BookingDetailModal({ booking, onClose }) {
           Tutup
         </button>
       </div>
+
+      {previewUrl && (
+        <div
+          className="fixed inset-0 bg-black/80 flex items-center justify-center z-[60]"
+          onClick={() => setPreviewUrl(null)}
+        >
+          <div
+            className="flex flex-col items-center gap-4 max-w-[90vw]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={previewUrl}
+              alt="Preview"
+              className="max-w-full max-h-[85vh] object-contain rounded-2xl"
+            />
+            <button
+              onClick={() => setPreviewUrl(null)}
+              className="text-white text-sm bg-white/20 px-4 py-2 rounded-xl hover:bg-white/30 transition"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

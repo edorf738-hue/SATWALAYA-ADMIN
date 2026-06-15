@@ -192,34 +192,31 @@ function DailyUpdates() {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="p-5">
+      <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Daily Updates</h1>
-          <p className="text-slate-500">
-            Update harian untuk hewan yang sedang dititipkan.
-          </p>
+          <h1 className="text-base font-semibold text-slate-800">Daily Updates</h1>
+          <p className="text-xs text-slate-400 mt-0.5">Update harian untuk hewan yang sedang dititipkan</p>
         </div>
         <button
           onClick={openAdd}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-medium rounded-lg transition"
         >
           + Tambah Update
         </button>
       </div>
 
-      {/* Tabel */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <table className="w-full">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="text-left p-4">Hewan</th>
-              <th className="text-left p-4">Tanggal</th>
-              <th className="text-left p-4">Hari</th>
-              <th className="text-left p-4">Foto</th>
-              <th className="text-left p-4">Catatan</th>
-              <th className="text-left p-4">Staf</th>
-              <th className="text-left p-4">Aksi</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Hewan</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Tanggal</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Hari</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Foto</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Catatan</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Staf</th>
+              <th className="text-left px-4 py-3 text-xs font-medium text-slate-500">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -227,58 +224,48 @@ function DailyUpdates() {
               const thumb = getThumbUrl(upd);
               const totalPhotos = getTotalPhotos(upd);
               return (
-                <tr
-                  key={upd.id}
-                  className="border-b border-slate-100 hover:bg-slate-50 transition"
-                >
-                  <td className="p-4 font-medium text-slate-700">
+                <tr key={upd.id} className="border-b border-slate-100 hover:bg-slate-50 transition">
+                  <td className="px-4 py-3 text-sm font-medium text-slate-700">
                     🐾 {getPetName(upd)}
                   </td>
-                  <td className="p-4 text-slate-600">{upd.date}</td>
-                  <td className="p-4">
-                    <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-medium">
+                  <td className="px-4 py-3 text-sm text-slate-500">{upd.date}</td>
+                  <td className="px-4 py-3">
+                    <span className="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-medium">
                       {upd.dayCount}
                     </span>
                   </td>
-                  <td className="p-4">
+                  <td className="px-4 py-3">
                     {thumb ? (
                       <div className="relative inline-block">
                         <img
                           src={thumb}
                           alt="Foto"
-                          className="w-16 h-16 rounded-lg object-cover border border-slate-200 cursor-pointer hover:opacity-80 transition"
-                          onClick={() =>
-                            setPreviewUrl(
-                              upd.mediaUrls ||
-                                (upd.photoUrl ? [upd.photoUrl] : []),
-                            )
-                          }
+                          className="w-12 h-12 rounded-lg object-cover border border-slate-200 cursor-pointer hover:opacity-80 transition"
+                          onClick={() => setPreviewUrl(upd.mediaUrls || (upd.photoUrl ? [upd.photoUrl] : []))}
                         />
                         {totalPhotos > 1 && (
-                          <span className="absolute -top-1 -right-1 bg-indigo-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
+                          <span className="absolute -top-1 -right-1 bg-indigo-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-medium">
                             {totalPhotos}
                           </span>
                         )}
                       </div>
                     ) : (
-                      <span className="text-slate-400 text-sm">—</span>
+                      <span className="text-slate-300 text-sm">—</span>
                     )}
                   </td>
-                  <td className="p-4 text-slate-600 max-w-xs truncate">
-                    {upd.notes}
-                  </td>
-                  <td className="p-4 text-slate-600">{upd.staffName}</td>
-                  <td className="p-4">
-                    <div className="flex gap-2">
+                  <td className="px-4 py-3 text-sm text-slate-500 max-w-xs truncate">{upd.notes}</td>
+                  <td className="px-4 py-3 text-sm text-slate-500">{upd.staffName}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex gap-1.5">
                       <button
                         onClick={() => openEdit(upd)}
-                        className="px-3 py-1 rounded-lg bg-amber-100 text-amber-700 hover:bg-amber-200 transition text-sm"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 transition"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(upd.id)}
-                        className="px-3 py-1 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition text-sm"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 transition"
                       >
                         Hapus
                       </button>
@@ -290,7 +277,7 @@ function DailyUpdates() {
           </tbody>
         </table>
         {updates.length === 0 && (
-          <div className="text-center py-12 text-slate-400">
+          <div className="text-center py-10 text-sm text-slate-400">
             Belum ada daily update. Klik "+ Tambah Update" untuk mulai.
           </div>
         )}
@@ -300,8 +287,8 @@ function DailyUpdates() {
       {showModal && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white w-full max-w-lg rounded-2xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-xl font-bold text-slate-800">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-base font-semibold text-slate-800">
                 {editingUpdate ? "Edit Update" : "Tambah Daily Update"}
               </h2>
               <button
@@ -315,14 +302,14 @@ function DailyUpdates() {
             {/* Mode tambah: pilih booking, tanggal, hari */}
             {!editingUpdate && (
               <>
-                <div className="mb-4">
+                <div className="mb-3">
                   <label className="text-slate-500 text-sm block mb-1">
                     Pilih Booking Aktif
                   </label>
                   <select
                     value={selBooking}
                     onChange={(e) => setSelBooking(e.target.value)}
-                    className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500 bg-white"
+                    className="w-full border border-slate-200 rounded-lg px-4 py-2 outline-none focus:border-indigo-500 bg-white"
                   >
                     <option value="">-- Pilih booking --</option>
                     {activeBookings.map((b) => (
@@ -333,12 +320,12 @@ function DailyUpdates() {
                   </select>
                   {activeBookings.length === 0 && (
                     <p className="text-yellow-600 text-xs mt-1">
-                      Tidak ada booking aktif. Ubah status booking ke
-                      "Confirmed" atau "Check-in" dulu.
+                      Tidak ada booking yang aktif. Ubah status booking ke
+                      "Confirmed" jika ada.
                     </p>
                   )}
                 </div>
-                <div className="mb-4">
+                <div className="mb-3">
                   <label className="text-slate-500 text-sm block mb-1">
                     Tanggal
                   </label>
@@ -347,10 +334,10 @@ function DailyUpdates() {
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     placeholder="25 Mei 2026"
-                    className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500"
+                    className="w-full border border-slate-200 rounded-lg px-4 py-2 outline-none focus:border-indigo-500"
                   />
                 </div>
-                <div className="mb-4">
+                <div className="mb-3">
                   <label className="text-slate-500 text-sm block mb-1">
                     Hari ke-
                   </label>
@@ -359,7 +346,7 @@ function DailyUpdates() {
                     value={dayCount}
                     onChange={(e) => setDayCount(e.target.value)}
                     placeholder="Hari ke-1"
-                    className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500"
+                    className="w-full border border-slate-200 rounded-lg px-4 py-2 outline-none focus:border-indigo-500"
                   />
                 </div>
               </>
@@ -367,7 +354,7 @@ function DailyUpdates() {
 
             {/* Mode edit: tampil foto yang sudah ada */}
             {editingUpdate && (
-              <div className="mb-4">
+              <div className="mb-3">
                 <label className="text-slate-500 text-sm block mb-2">
                   Foto yang sudah ada
                 </label>
@@ -397,7 +384,7 @@ function DailyUpdates() {
               </div>
             )}
 
-            <div className="mb-4">
+            <div className="mb-3">
               <label className="text-slate-500 text-sm block mb-1">
                 Catatan
               </label>
@@ -406,10 +393,10 @@ function DailyUpdates() {
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Kondisi hewan hari ini..."
                 rows={3}
-                className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500 resize-none"
+                className="w-full border border-slate-200 rounded-lg px-4 py-2 outline-none focus:border-indigo-500 resize-none"
               />
             </div>
-            <div className="mb-5">
+            <div className="mb-3">
               <label className="text-slate-500 text-sm block mb-1">
                 Nama Staf
               </label>
@@ -418,12 +405,12 @@ function DailyUpdates() {
                 value={staffName}
                 onChange={(e) => setStaffName(e.target.value)}
                 placeholder="Kak Rina"
-                className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none focus:border-indigo-500"
+                className="w-full border border-slate-200 rounded-lg px-4 py-2 outline-none focus:border-indigo-500"
               />
             </div>
 
             {/* Upload foto (bisa multiple) */}
-            <div className="mb-5">
+            <div className="mb-3">
               <label className="text-slate-500 text-sm block mb-1">
                 {editingUpdate
                   ? "Tambah foto baru (opsional)"
@@ -434,7 +421,7 @@ function DailyUpdates() {
                 accept="image/*"
                 multiple
                 onChange={(e) => setPhotos(Array.from(e.target.files))}
-                className="w-full border border-slate-300 rounded-xl px-4 py-2 outline-none bg-white text-sm text-slate-600"
+                className="w-full border border-slate-200 rounded-lg px-4 py-2 outline-none bg-white text-sm text-slate-600"
               />
               {photos.length > 0 && (
                 <div className="flex gap-2 flex-wrap mt-2">
@@ -453,14 +440,14 @@ function DailyUpdates() {
             <div className="flex gap-3">
               <button
                 onClick={() => setShowModal(false)}
-                className="flex-1 py-3 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium transition"
+                className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium transition"
               >
                 Batal
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition disabled:opacity-50"
+                className="flex-1 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-semibold transition disabled:opacity-50"
               >
                 {saving ? "Menyimpan..." : "Simpan"}
               </button>

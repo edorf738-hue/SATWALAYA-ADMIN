@@ -1,14 +1,17 @@
 import { useState, useEffect, useRef } from "react";
 import { signOut } from "firebase/auth";
 import { auth, db } from "../config/firebase";
-import { collection, onSnapshot } from "firebase/firestore";
+import { collection, onSnapshot, doc } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
+import { Bell, User, LogOut } from "lucide-react";
 
 function Header() {
   const [open, setOpen] = useState(false);
   const [adminName, setAdminName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
+  const [adminPhotoUrl, setAdminPhotoUrl] = useState("");
   const dropdownRef = useRef(null);
+  const notifRef = useRef(null);
   const navigate = useNavigate();
   const [notifCount, setNotifCount] = useState(0);
   const [showNotif, setShowNotif] = useState(false);
@@ -20,18 +23,33 @@ function Header() {
     if (user) {
       setAdminEmail(user.email || "");
       setAdminName(user.displayName || user.email?.split("@")[0] || "Admin");
+      const unsub = onSnapshot(doc(db, "admins", user.uid), (snap) => {
+        setAdminPhotoUrl(snap.exists() ? snap.data().photoUrl || "" : "");
+      });
+      return () => unsub();
     }
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
+    const handler = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  useEffect(() => {
+    if (!showNotif) return;
+    const handler = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setShowNotif(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [showNotif]);
 
   useEffect(() => {
     const unsub = onSnapshot(collection(db, "bookings"), (snap) => {
@@ -57,32 +75,22 @@ function Header() {
   const initials = adminName.slice(0, 2).toUpperCase();
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+    <header className="h-11 bg-white border-b border-slate-200 flex items-center justify-between px-6">
       <div>
-        <p className="text-sm text-slate-400">Selamat datang kembali,</p>
-        <h3 className="font-semibold text-slate-700">{adminName}</h3>
+        <p className="text-sm text-slate-500">Selamat datang, <span className="font-medium text-slate-700">{adminName}</span> 👋</p>
       </div>
 
       <div className="flex items-center gap-2">
         {/* Notifikasi */}
-        <div className="relative">
+        <div className="relative" ref={notifRef}>
           <button
-            onClick={() => { setShowNotif(!showNotif); setNotifRead(true); }}
-            className="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center transition"
+            onClick={() => {
+              setShowNotif(!showNotif);
+              setNotifRead(true);
+            }}
+            className="w-8 h-8 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-center transition"
           >
-            <svg
-              className="w-5 h-5 text-slate-500"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-              />
-            </svg>
+            <Bell size={17} className="text-slate-500" />
             {notifCount > 0 && !notifRead && (
               <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
                 {notifCount}
@@ -130,14 +138,22 @@ function Header() {
             onClick={() => setOpen(!open)}
             className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition"
           >
-            <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-semibold">
-              {initials}
-            </div>
+            {adminPhotoUrl ? (
+              <img
+                src={adminPhotoUrl}
+                alt="Foto profil"
+                className="w-7 h-7 rounded-full object-cover border border-slate-200"
+              />
+            ) : (
+              <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-semibold">
+                {initials}
+              </div>
+            )}
             <div className="text-left">
-              <p className="text-sm font-medium text-slate-700 leading-none">
+              <p className="text-xs font-medium text-slate-700 leading-none">
                 {adminName}
               </p>
-              <p className="text-xs text-slate-400 mt-0.5">{adminEmail}</p>
+              <p className="hidden">{adminEmail}</p>
             </div>
             <svg
               className="w-4 h-4 text-slate-400"
@@ -169,13 +185,13 @@ function Header() {
                 }}
                 className="w-full text-left px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 flex items-center gap-2 transition"
               >
-                👤 Profil saya
+                <User size={15} /> Profil saya
               </button>
               <button
                 onClick={handleLogout}
                 className="w-full text-left px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 flex items-center gap-2 transition"
               >
-                🚪 Logout
+                <LogOut size={15} /> Logout
               </button>
             </div>
           )}
