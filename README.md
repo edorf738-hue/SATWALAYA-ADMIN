@@ -1,16 +1,43 @@
-# React + Vite
+# Satwalaya Admin Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Satwalaya Admin Dashboard** adalah panel admin berbasis web untuk mengelola seluruh operasional bisnis Satwalaya — mulai dari booking, data hewan, keuangan, hingga ulasan pelanggan. Dibangun untuk memberi admin kontrol penuh atas layanan pet hotel dan grooming secara real-time.
 
-Currently, two official plugins are available:
+## Fitur Utama
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Dashboard** — ringkasan data real-time: booking aktif, pendapatan, rating, dan tren booking dalam grafik
+- **Kelola Booking** — lihat, filter, dan kelola seluruh booking customer beserta status pembayaran
+- **Data Hewan** — lihat seluruh data hewan yang terdaftar di My Pet ID customer
+- **Daily Updates** — kirim update harian (foto + catatan) untuk hewan yang sedang dititipkan
+- **Ulasan Pelanggan** — pantau rating, sentiment (positif/netral/negatif), dan flag ulasan bermasalah
+- **Keuangan** — ringkasan pendapatan, tren transaksi per bulan/minggu/hari, dan riwayat transaksi lengkap
+- **Laporan** — filter data booking berdasarkan tanggal/status dan ekspor ke **CSV** maupun **PDF**
+- **Manajemen Layanan** — kelola paket Hotel dan Grooming beserta harga per ukuran hewan
+- **Profil Admin** — kelola data akun dan foto profil
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Framework:** React + Vite
+- **Styling:** Tailwind CSS
+- **Database:** Firebase Firestore (realtime dengan `onSnapshot`)
+- **Autentikasi:** Firebase Authentication
+- **Storage:** Firebase Storage
+- **Visualisasi Data:** Recharts (Area Chart, Line Chart)
+- **Icon:** Lucide React
+- **Export:** jsPDF + jsPDF AutoTable (PDF), native CSV export
 
-## Expanding the ESLint configuration
+## Struktur Halaman
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Halaman | Deskripsi |
+|---|---|
+| Dashboard | Statistik real-time dan tren booking |
+| Booking | Kelola seluruh data booking customer |
+| Data Hewan | Daftar hewan peliharaan terdaftar |
+| Daily Updates | Kirim update harian untuk hewan dititipkan |
+| Ulasan | Kelola dan pantau ulasan pelanggan |
+| Keuangan | Ringkasan dan riwayat transaksi |
+| Laporan | Filter dan ekspor data booking |
+| Layanan | Kelola paket dan harga layanan |
+
+## Tim Pengembang
+
+Dikembangkan oleh tim Satwalaya sebagai panel admin pendukung aplikasi Android Satwalaya.
